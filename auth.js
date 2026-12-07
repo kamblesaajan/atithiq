@@ -56,3 +56,14 @@ export async function adminLogout() {
 export function watchAdminAuth(callback) {
   return onAuthStateChanged(auth, callback);
 }
+// Verify Super Admin session
+export async function verifyAdminSession(user) {
+  if (!user) return false;
+
+  const adminRef = doc(db, "superAdmins", user.uid);
+  const adminSnap = await getDoc(adminRef);
+
+  return adminSnap.exists()
+    && adminSnap.data()?.active === true
+    && adminSnap.data()?.role === "super_admin";
+}
