@@ -128,11 +128,13 @@ button{
 
 </div>
  
+
 <script type="module">
 import { auth, db } from "./firebase-config.js";
 
 import {
-  createUserWithEmailAndPassword
+  createUserWithEmailAndPassword,
+  deleteUser
 } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-auth.js";
 
 import {
@@ -164,6 +166,8 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
   button.disabled = true;
   message.textContent = "Registration in progress...";
 
+  let createdUser = null;
+
   try {
     const result = await createUserWithEmailAndPassword(
       auth,
@@ -171,8 +175,10 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
       password
     );
 
+    createdUser = result.user;
+
     await addDoc(collection(db, "hotelApplications"), {
-      ownerUid: result.user.uid,
+      ownerUid: createdUser.uid,
       hotelName,
       ownerName,
       email,
@@ -191,12 +197,28 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
 
   } catch (error) {
     console.error("Registration error:", error);
+
+    if (createdUser) {
+      try {
+        await deleteUser(createdUser);
+        message.textContent =
+          "Registration failed. The incomplete account was removed. Please try again.";
+      } catch (deleteError) {
+        console.error("Account cleanup error:", deleteError);
+        message.textContent =
+          "Registration failed. Account cleanup also failed. Please contact Super Admin before trying again.";
+      }
+    } else {
+      message.textContent = error.message || "Registration failed.";
+    }
+
     message.style.color = "#b42318";
-    message.textContent = error.message || "Registration failed.";
+
   } finally {
     button.disabled = false;
   }
 });
 </script>
+
 </body>
 </html>
