@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATITHIQ | Owner Dashboard</title>
+
+<style>
+:root{
+ --bg:#0b1120;
+ --panel:#121b2d;
+ --gold:#c7a46b;
+ --white:#f4f6fb;
+ --muted:#8c9ab2;
+ --border:#25334a;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--white);
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#0d1526;
+ padding:20px;
+ border-bottom:1px solid var(--border);
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+}
+.brand{
+ color:var(--gold);
+ font-size:22px;
+ font-weight:bold;
+}
+button{
+ background:var(--gold);
+ color:#101522;
+ border:0;
+ border-radius:8px;
+ padding:11px 16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+main{
+ max-width:900px;
+ margin:30px auto;
+ padding:16px;
+}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:22px;
+ margin-bottom:18px;
+}
+h1{font-size:25px}
+.muted{color:var(--muted)}
+.detail{
+ padding:12px 0;
+ border-bottom:1px solid var(--border);
+}
+.detail strong{
+ color:var(--gold);
+}
+#message{color:var(--muted)}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">ATITHIQ</div>
+ <button id="logoutBtn">Logout</button>
+</header>
+
+<main>
+ <div class="panel">
+  <h1>Welcome to ATITHIQ</h1>
+  <p class="muted">Hotel Owner Dashboard</p>
+ </div>
+
+ <div class="panel">
+  <h2>My Hotel</h2>
+  <div id="hotelDetails">
+   <p id="message">Loading hotel details...</p>
+  </div>
+ </div>
+</main>
+
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+
+import {
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/11.2.0/firebase-auth.js";
+
+import {
+ doc,
+ getDoc
+} from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
+
+const message = document.getElementById("message");
+const details = document.getElementById("hotelDetails");
+
+document.getElementById("logoutBtn").onclick = async () => {
+ await signOut(auth);
+ window.location.replace("./owner-login.html");
+};
+
+onAuthStateChanged(auth, async (user) => {
+ if(!user){
+  window.location.replace("./owner-login.html");
+  return;
+ }
+
+ try {
+  const ownerRef = doc(db,"hotelOwners",user.uid);
+  const ownerSnap = await getDoc(ownerRef);
+
+  if(!ownerSnap.exists() || ownerSnap.data().active !== true){
+   throw new Error("Owner account is not approved.");
+  }
+
+  const hotelId = ownerSnap.data().hotelId;
+
+  const hotelRef = doc(db,"hotels",hotelId);
+  const hotelSnap = await getDoc(hotelRef);
+
+  if(!hotelSnap.exists() || hotelSnap.data().status !== "Active"){
+   throw new Error("Your hotel is not active.");
+  }
+
+  const hotel = hotelSnap.data();
+
+  details.innerHTML = `
+   <div class="detail"><strong>Hotel:</strong> ${safe(hotel.name)}</div>
+   <div class="detail"><strong>City:</strong> ${safe(hotel.city)}</div>
+   <div class="detail"><strong>Plan:</strong> ${safe(hotel.plan)}</div>
+   <div class="detail"><strong>Status:</strong> ${safe(hotel.status)}</div>
+  `;
+
+ } catch(error) {
+  console.error("Owner dashboard error:",error);
+  details.textContent = error.message ||
+   "Unable to load hotel details.";
+ }
+});
+
+function safe(value){
+ return String(value || "").replace(/[&<>"']/g,m=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[m]));
+}
+</script>
+
+</body>
+</html>
