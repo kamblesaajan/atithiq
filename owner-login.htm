@@ -81,5 +81,55 @@ button{
 
  <div id="message"></div>
 </div>
+ 
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+
+import {
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.2.0/firebase-auth.js";
+
+import {
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
+
+document.getElementById("ownerLoginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+
+  message.textContent = "Please wait...";
+
+  try {
+    const result = await signInWithEmailAndPassword(auth, email, password);
+
+    const ownerRef = doc(db, "hotelOwners", result.user.uid);
+    const ownerSnap = await getDoc(ownerRef);
+
+    if (!ownerSnap.exists() || ownerSnap.data().active !== true) {
+      await signOut(auth);
+      throw new Error("Owner account is not approved yet.");
+    }
+
+    const hotelRef = doc(db, "hotels", ownerSnap.data().hotelId);
+    const hotelSnap = await getDoc(hotelRef);
+
+    if (!hotelSnap.exists() || hotelSnap.data().status !== "Active") {
+      await signOut(auth);
+      throw new Error("Hotel is not active.");
+    }
+
+    window.location.href = "./owner-dashboard.html";
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = error.message || "Login failed.";
+  }
+});
+</script>
 </body>
 </html>
