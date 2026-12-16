@@ -372,9 +372,13 @@ document.getElementById("hotelForm").onsubmit = async (e) => {
     alert("हॉटेलची नोंदणी यशस्वी झाली. आता तुमच्या मंजुरीची प्रतीक्षा आहे.");
 
   } catch (error) {
-    console.error("Hotel save error:", error);
-    alert("हॉटेल सेव्ह झाले नाही. कृपया पुन्हा प्रयत्न करा.");
-  } finally {
+  console.error("Hotel save error:", error);
+
+  alert(
+    "Error Code: " + (error.code || "Unknown") +
+    "\nMessage: " + (error.message || error)
+  );
+} finally {
     if (button) button.disabled = false;
   }
 };
