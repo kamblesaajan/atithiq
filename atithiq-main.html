@@ -240,15 +240,20 @@ th{color:var(--muted);font-size:12px}
 <script type="module">
  import { auth, db } from "./firebase-config.js";
 
+
 import {
   collection,
   addDoc,
   serverTimestamp,
-    getDocs,
+  getDocs,
   doc,
   updateDoc,
-  deleteDoc
+  deleteDoc,
+  query,
+  where,
+  writeBatch
 } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
+
 
 import {
   verifyAdminSession,
@@ -296,7 +301,17 @@ function renderApplications(){
         <td>${escapeHtml(app.mobile || "")}</td>
         <td>${escapeHtml(app.city || "")}</td>
         <td>${escapeHtml(app.status || "Pending Approval")}</td>
-        <td>Approval controls जोडत आहोत</td>
+        <td>
+  <button type="button"
+    onclick="approveApplication('${app.id}')">
+    Approve
+  </button>
+
+  <button type="button"
+    onclick="rejectApplication('${app.id}')">
+    Reject
+  </button>
+</td>
       </tr>
     `;
   });
