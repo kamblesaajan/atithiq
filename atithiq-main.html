@@ -215,9 +215,40 @@ th{color:var(--muted);font-size:12px}
 </main>
 </div>
 
-<script>
-let hotels=[];
+<script type="module">
+ import { auth, db } from "./firebase-config.js";
 
+import {
+  collection,
+  addDoc,
+  serverTimestamp,
+  getDocs,
+  doc,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
+
+import {
+  verifyAdminSession,
+  watchAdminAuth,
+  adminLogout
+} from "./auth.js";
+let hotels=[];
+async function loadHotels(){
+  try {
+    const snapshot = await getDocs(collection(db, "hotels"));
+
+    hotels = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    updateStats();
+
+  } catch(error) {
+    console.error("Hotels loading error:", error);
+    alert("Hotels load झाले नाहीत. Firebase Rules तपासा.");
+  }
+}
 function switchSection(name){
  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
  document.querySelectorAll("#nav button").forEach(b=>b.classList.remove("active"));
@@ -250,19 +281,40 @@ function hideRegistration(){
 function renderHotels(){
  const q=document.getElementById("search").value.toLowerCase();
  const filtered=hotels.filter(h=>
-  h.name.toLowerCase().includes(q)||h.city.toLowerCase().includes(q));
+  (h.name || "").toLowerCase().includes(q) ||
+  (h.city || "").toLowerCase().includes(q)
+ );
+
  const rows=document.getElementById("hotelRows");
  rows.innerHTML="";
+
  if(!filtered.length){
-  rows.innerHTML='<tr><td colspan="4" class="empty">No hotels added yet.</td></tr>';
+  rows.innerHTML='<tr><td colspan="5" class="empty">No hotels added yet.</td></tr>';
+  return;
  }
+
  filtered.forEach(h=>{
-  rows.innerHTML+=`<tr>
-   <td>${escapeHtml(h.name)}</td>
-   <td>${escapeHtml(h.city)}</td>
-   <td>${escapeHtml(h.plan)}</td>
-   <td><span class="badge">${escapeHtml(h.status)}</span></td>
-  </tr>`;
+  const status=h.status || "Pending Approval";
+  let actions="";
+
+  if(status==="Pending Approval"){
+   actions=`
+    <button type="button" onclick="approveHotel('${h.id}')">Approve</button>
+    <button type="button" onclick="rejectHotel('${h.id}')">Reject</button>
+   `;
+  } else {
+   actions=escapeHtml(status);
+  }
+
+  rows.innerHTML+=`
+   <tr>
+    <td>${escapeHtml(h.name || "")}</td>
+    <td>${escapeHtml(h.city || "")}</td>
+    <td>${escapeHtml(h.plan || "")}</td>
+    <td>${escapeHtml(status)}</td>
+    <td>${actions}</td>
+   </tr>
+  `;
  });
 }
 
@@ -285,9 +337,46 @@ function updateStats(){
  renderHotels();
 }
 
-document.getElementById("hotelForm").onsubmit=e=>{
- e.preventDefault();
- alert("This prototype does not save registrations to Firebase yet. A secure backend is required.");
+document.getElementById("hotelForm").onsubmit = async (e) => {
+  e.preventDefault();
+
+  const button = e.currentTarget.querySelector('button[type="submit"]');
+  if (button) button.disabled = true;
+
+  try {
+    if (!auth.currentUser || !(await verifyAdminSession(auth.currentUser))) {
+      throw new Error("Super Admin access denied");
+    }
+
+    const hotelData = {
+      name: document.getElementById("hotelName").value.trim(),
+      owner: document.getElementById("ownerName").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      mobile: document.getElementById("mobile").value.trim(),
+      city: document.getElementById("city").value.trim(),
+      plan: document.getElementById("plan").value,
+      address: document.getElementById("address").value.trim(),
+      status: "Pending Approval",
+      approved: false,
+      createdAt: serverTimestamp()
+    };
+
+    const savedHotel = await addDoc(collection(db, "hotels"), hotelData);
+
+    hotels.push({ id: savedHotel.id, ...hotelData });
+
+    e.currentTarget.reset();
+    hideRegistration();
+    updateStats();
+
+    alert("हॉटेलची नोंदणी यशस्वी झाली. आता तुमच्या मंजुरीची प्रतीक्षा आहे.");
+
+  } catch (error) {
+    console.error("Hotel save error:", error);
+    alert("हॉटेल सेव्ह झाले नाही. कृपया पुन्हा प्रयत्न करा.");
+  } finally {
+    if (button) button.disabled = false;
+  }
 };
 
 const translations={
@@ -304,8 +393,79 @@ document.getElementById("language").onchange=e=>{
   b.innerHTML=icon+" &nbsp; "+t[key];
  });
 };
+window.approveHotel = async function(id){
+  if(!confirm("या हॉटेलला मंजुरी द्यायची आहे का?")) return;
 
-updateStats();
+  try {
+    if(!auth.currentUser || !(await verifyAdminSession(auth.currentUser))){
+      throw new Error("Super Admin access denied");
+    }
+
+    await updateDoc(doc(db, "hotels", id), {
+      status: "Active",
+      approved: true,
+      approvedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+
+    alert("हॉटेलला मंजुरी मिळाली!");
+    await loadHotels();
+
+  } catch(error) {
+    console.error(error);
+    alert("मंजुरी देता आली नाही.");
+  }
+};
+
+window.rejectHotel = async function(id){
+  if(!confirm("या हॉटेलला Reject करायचे आहे का?")) return;
+
+  try {
+    if(!auth.currentUser || !(await verifyAdminSession(auth.currentUser))){
+      throw new Error("Super Admin access denied");
+    }
+
+    await updateDoc(doc(db, "hotels", id), {
+      status: "Rejected",
+      approved: false,
+      rejectedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+
+    alert("हॉटेल Reject केले आहे.");
+    await loadHotels();
+
+  } catch(error) {
+    console.error(error);
+    alert("Reject करता आले नाही.");
+  }
+};
+document.body.style.visibility = "hidden";
+
+watchAdminAuth(async (user) => {
+  if (!user) {
+    window.location.replace("./login.html");
+    return;
+  }
+
+  try {
+    const allowed = await verifyAdminSession(user);
+
+    if (!allowed) {
+      await adminLogout();
+      window.location.replace("./login.html");
+      return;
+    }
+
+    await loadHotels();
+    document.body.style.visibility = "visible";
+
+  } catch (error) {
+    console.error("Admin verification failed:", error);
+    await adminLogout();
+    window.location.replace("./login.html");
+  }
+});
 </script>
 </body>
 </html>
