@@ -222,9 +222,10 @@ import {
   collection,
   addDoc,
   serverTimestamp,
-  getDocs,
+    getDocs,
   doc,
-  updateDoc
+  updateDoc,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
 
 import {
@@ -301,6 +302,10 @@ function renderHotels(){
    actions=`
     <button type="button" onclick="approveHotel('${h.id}')">Approve</button>
     <button type="button" onclick="rejectHotel('${h.id}')">Reject</button>
+   `;
+  } else if(status==="Rejected"){
+   actions=`
+    <button type="button" onclick="deleteHotel('${h.id}')">Delete</button>
    `;
   } else {
    actions=escapeHtml(status);
@@ -461,6 +466,26 @@ window.rejectHotel = async function(id){
   } catch(error) {
     console.error(error);
     alert("Reject करता आले नाही.");
+  }
+};
+ window.deleteHotel = async function(id){
+
+  if(!confirm("ही Rejected हॉटेल नोंद कायमची Delete करायची आहे का?")) return;
+
+  try {
+    if(!auth.currentUser || !(await verifyAdminSession(auth.currentUser))){
+      throw new Error("Super Admin access denied");
+    }
+
+    await deleteDoc(doc(db, "hotels", id));
+
+    alert("हॉटेल नोंद Delete झाली.");
+
+    await loadHotels();
+
+  } catch(error) {
+    console.error("Delete error:", error);
+    alert("हॉटेल Delete करता आले नाही.");
   }
 };
 document.body.style.visibility = "hidden";
