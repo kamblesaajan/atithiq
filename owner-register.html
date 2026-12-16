@@ -127,5 +127,76 @@ button{
  </div>
 
 </div>
+ 
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+
+import {
+  createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/11.2.0/firebase-auth.js";
+
+import {
+  collection,
+  addDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
+
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const message = document.getElementById("message");
+  const button = e.currentTarget.querySelector('button[type="submit"]');
+
+  const hotelName = document.getElementById("hotelName").value.trim();
+  const ownerName = document.getElementById("ownerName").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const mobile = document.getElementById("mobile").value.trim();
+  const city = document.getElementById("city").value.trim();
+  const address = document.getElementById("address").value.trim();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (password !== confirmPassword) {
+    message.textContent = "Passwords do not match.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Registration in progress...";
+
+  try {
+    const result = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    await addDoc(collection(db, "hotelApplications"), {
+      ownerUid: result.user.uid,
+      hotelName,
+      ownerName,
+      email,
+      mobile,
+      city,
+      address,
+      status: "Pending Approval",
+      createdAt: serverTimestamp()
+    });
+
+    e.currentTarget.reset();
+
+    message.style.color = "green";
+    message.textContent =
+      "Registration submitted successfully. Please wait for Super Admin approval.";
+
+  } catch (error) {
+    console.error("Registration error:", error);
+    message.style.color = "#b42318";
+    message.textContent = error.message || "Registration failed.";
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
 </body>
 </html>
