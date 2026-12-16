@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATITHIQ | Hotel Owner Login</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#101b35,#243b62);
+ color:#fff;
+}
+.login{
+ width:100%;
+ max-width:390px;
+ background:#fff;
+ color:#142338;
+ padding:30px;
+ border-radius:18px;
+ box-shadow:0 15px 45px #0005;
+}
+.logo{
+ text-align:center;
+ color:#c7a45b;
+ font-size:28px;
+ font-weight:bold;
+ letter-spacing:2px;
+}
+h2{text-align:center;margin-bottom:8px}
+p{text-align:center;color:#687386;font-size:14px}
+label{display:block;margin-top:18px;font-weight:bold}
+input{
+ width:100%;
+ padding:13px;
+ margin-top:7px;
+ border:1px solid #ccd2dc;
+ border-radius:8px;
+ font-size:15px;
+}
+button{
+ width:100%;
+ margin-top:24px;
+ padding:14px;
+ border:0;
+ border-radius:8px;
+ background:#c7a45b;
+ color:#142338;
+ font-weight:bold;
+ font-size:16px;
+}
+#message{
+ margin-top:15px;
+ color:#b42318;
+ text-align:center;
+}
+</style>
+</head>
+<body>
+<div class="login">
+ <div class="logo">ATITHIQ</div>
+ <h2>Hotel Owner Login</h2>
+ <p>Manage your hotel with ATITHIQ</p>
+
+ <form id="ownerLoginForm">
+  <label>Email Address</label>
+  <input type="email" id="email" required>
+
+  <label>Password</label>
+  <input type="password" id="password" required>
+
+  <button type="submit">Login</button>
+ </form>
+
+ <div id="message"></div>
+</div>
+</body>
+</html>
