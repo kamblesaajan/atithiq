@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATITHIQ | Hotel Registration</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:25px 15px;
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#101b35,#243b62);
+}
+.container{
+ max-width:520px;
+ margin:auto;
+ padding:30px;
+ background:#fff;
+ border-radius:18px;
+ box-shadow:0 15px 45px #0005;
+ color:#142338;
+}
+.logo{
+ text-align:center;
+ color:#c7a45b;
+ font-size:30px;
+ font-weight:bold;
+ letter-spacing:2px;
+}
+h2{text-align:center;margin-bottom:8px}
+.subtitle{
+ text-align:center;
+ color:#687386;
+ font-size:14px;
+ margin-bottom:25px;
+}
+label{
+ display:block;
+ margin-top:16px;
+ font-weight:bold;
+ font-size:14px;
+}
+input{
+ width:100%;
+ padding:13px;
+ margin-top:7px;
+ border:1px solid #ccd2dc;
+ border-radius:8px;
+ font-size:15px;
+}
+button{
+ width:100%;
+ margin-top:25px;
+ padding:15px;
+ background:#c7a45b;
+ border:0;
+ border-radius:8px;
+ color:#142338;
+ font-weight:bold;
+ font-size:16px;
+}
+.note{
+ margin-top:18px;
+ padding:12px;
+ background:#f4f6fa;
+ border-radius:8px;
+ font-size:13px;
+ color:#536174;
+ text-align:center;
+}
+#message{
+ margin-top:15px;
+ text-align:center;
+ color:#b42318;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+ <div class="logo">ATITHIQ</div>
+
+ <h2>Hotel Registration</h2>
+
+ <div class="subtitle">
+ Register your hotel with ATITHIQ Hospitality Cloud
+ </div>
+
+ <form id="registerForm">
+
+  <label>Hotel Name</label>
+  <input id="hotelName" required>
+
+  <label>Owner Full Name</label>
+  <input id="ownerName" required>
+
+  <label>Owner Email Address</label>
+  <input type="email" id="email" required>
+
+  <label>Mobile Number</label>
+  <input type="tel" id="mobile" required>
+
+  <label>City</label>
+  <input id="city" required>
+
+  <label>Full Hotel Address</label>
+  <input id="address" required>
+
+  <label>Create Password</label>
+  <input type="password" id="password" minlength="8" required>
+
+  <label>Confirm Password</label>
+  <input type="password" id="confirmPassword" minlength="8" required>
+
+  <button type="submit">Submit Registration</button>
+
+ </form>
+
+ <div id="message"></div>
+
+ <div class="note">
+  Your registration will be reviewed by ATITHIQ Super Admin.
+  Your 30-day free trial will begin after your first approved login.
+ </div>
+
+</div>
+</body>
+</html>
