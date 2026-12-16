@@ -325,15 +325,34 @@ function escapeHtml(s){
 }
 
 function updateStats(){
- document.getElementById("total").textContent=hotels.length;
- document.getElementById("htotal").textContent=hotels.length;
- const active=hotels.filter(h=>h.status==="Active").length;
- const trial=hotels.filter(h=>h.plan==="Free Trial").length;
- document.getElementById("active").textContent=active;
- document.getElementById("hactive").textContent=active;
- document.getElementById("trial").textContent=trial;
- document.getElementById("htrial").textContent=trial;
- document.getElementById("pending").textContent=0;
+
+ const total = hotels.length;
+
+ const active = hotels.filter(
+  h => h.status === "Active"
+ ).length;
+
+ const trial = hotels.filter(
+  h => h.plan === "Free Trial"
+ ).length;
+
+ const pending = hotels.filter(
+  h => !h.status || h.status === "Pending Approval"
+ ).length;
+
+ const setValue = (id, value) => {
+  const element = document.getElementById(id);
+  if(element) element.textContent = value;
+ };
+
+ setValue("total", total);
+ setValue("htotal", total);
+ setValue("active", active);
+ setValue("hactive", active);
+ setValue("trial", trial);
+ setValue("htrial", trial);
+ setValue("pending", pending);
+
  renderHotels();
 }
 
