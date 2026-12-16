@@ -157,6 +157,28 @@ th{color:var(--muted);font-size:12px}
   </div>
  </div>
 
+ <div class="panel">
+  <h3>Owner Applications</h3>
+  <p class="muted">Review new hotel owner registrations</p>
+
+  <div style="overflow-x:auto">
+   <table>
+    <thead>
+     <tr>
+      <th>Hotel</th>
+      <th>Owner</th>
+      <th>Email</th>
+      <th>Mobile</th>
+      <th>City</th>
+      <th>Status</th>
+      <th>Action</th>
+     </tr>
+    </thead>
+    <tbody id="applicationRows"></tbody>
+   </table>
+  </div>
+ </div>
+ 
  <div class="panel" id="registration">
   <h3>＋ New Hotel Registration</h3>
   <p class="muted">Enter hotel details below</p>
@@ -233,6 +255,53 @@ import {
   watchAdminAuth,
   adminLogout
 } from "./auth.js";
+ 
+let applications = [];
+
+async function loadApplications(){
+  try {
+    const snapshot = await getDocs(collection(db, "hotelApplications"));
+
+    applications = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    renderApplications();
+
+  } catch(error) {
+    console.error("Applications loading error:", error);
+    alert("Owner Applications लोड झाल्या नाहीत. Firebase Rules तपासा.");
+  }
+}
+
+function renderApplications(){
+  const rows = document.getElementById("applicationRows");
+  if(!rows) return;
+
+  rows.innerHTML = "";
+
+  if(!applications.length){
+    rows.innerHTML =
+      '<tr><td colspan="7" class="empty">No owner applications yet.</td></tr>';
+    return;
+  }
+
+  applications.forEach(app => {
+    rows.innerHTML += `
+      <tr>
+        <td>${escapeHtml(app.hotelName || "")}</td>
+        <td>${escapeHtml(app.ownerName || "")}</td>
+        <td>${escapeHtml(app.email || "")}</td>
+        <td>${escapeHtml(app.mobile || "")}</td>
+        <td>${escapeHtml(app.city || "")}</td>
+        <td>${escapeHtml(app.status || "Pending Approval")}</td>
+        <td>Approval controls जोडत आहोत</td>
+      </tr>
+    `;
+  });
+}
+ 
 let hotels=[];
 async function loadHotels(){
   try {
@@ -506,7 +575,8 @@ watchAdminAuth(async (user) => {
     }
 
     await loadHotels();
-    document.body.style.visibility = "visible";
+await loadApplications();
+document.body.style.visibility = "visible";
 
   } catch (error) {
     console.error("Admin verification failed:", error);
