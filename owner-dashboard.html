@@ -91,76 +91,89 @@ h1{font-size:25px}
  </div>
 </main>
 
+
 <script type="module">
 import { auth, db } from "./firebase-config.js";
 
 import {
- onAuthStateChanged,
- signOut
+  onAuthStateChanged,
+  signOut
 } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-auth.js";
 
 import {
- doc,
- getDoc
+  doc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
 
 const message = document.getElementById("message");
 const details = document.getElementById("hotelDetails");
 
 document.getElementById("logoutBtn").onclick = async () => {
- await signOut(auth);
- window.location.replace("./owner-login.html");
+  await signOut(auth);
+  window.location.replace("./owner-login.html");
 };
 
 onAuthStateChanged(auth, async (user) => {
- if(!user){
-  window.location.replace("./owner-login.html");
-  return;
- }
-
- try {
-  const ownerRef = doc(db,"hotelOwners",user.uid);
-  const ownerSnap = await getDoc(ownerRef);
-
-  if(!ownerSnap.exists() || ownerSnap.data().active !== true){
-   throw new Error("Owner account is not approved.");
+  if (!user) {
+    window.location.replace("./owner-login.html");
+    return;
   }
 
-  const hotelId = ownerSnap.data().hotelId;
+  try {
+    const ownerRef = doc(db, "hotelOwners", user.uid);
+    const ownerSnap = await getDoc(ownerRef);
 
-  const hotelRef = doc(db,"hotels",hotelId);
-  const hotelSnap = await getDoc(hotelRef);
+    if (!ownerSnap.exists()) {
+      throw new Error("Owner account is not approved.");
+    }
 
-  if(!hotelSnap.exists() || hotelSnap.data().status !== "Active"){
-   throw new Error("Your hotel is not active.");
+    const owner = ownerSnap.data();
+
+    if (owner.active !== true ||
+        owner.email !== user.email ||
+        !owner.hotelId) {
+      throw new Error("Owner account verification failed.");
+    }
+
+    const hotelRef = doc(db, "hotels", owner.hotelId);
+    const hotelSnap = await getDoc(hotelRef);
+
+    if (!hotelSnap.exists()) {
+      throw new Error("Hotel record not found.");
+    }
+
+    const hotel = hotelSnap.data();
+
+    if (hotel.status !== "Active" ||
+        hotel.ownerUid !== user.uid) {
+      throw new Error("Hotel is not active or not linked to this Owner.");
+    }
+
+    details.innerHTML = `
+      <div class="detail"><strong>Hotel:</strong> ${safe(hotel.name)}</div>
+      <div class="detail"><strong>City:</strong> ${safe(hotel.city)}</div>
+      <div class="detail"><strong>Plan:</strong> ${safe(hotel.plan)}</div>
+      <div class="detail"><strong>Status:</strong> ${safe(hotel.status)}</div>
+    `;
+
+  } catch (error) {
+    console.error("Owner dashboard error:", error);
+    details.textContent = error.message || "Unable to load hotel details.";
+
+    await signOut(auth);
+    window.location.replace("./owner-login.html");
   }
-
-  const hotel = hotelSnap.data();
-
-  details.innerHTML = `
-   <div class="detail"><strong>Hotel:</strong> ${safe(hotel.name)}</div>
-   <div class="detail"><strong>City:</strong> ${safe(hotel.city)}</div>
-   <div class="detail"><strong>Plan:</strong> ${safe(hotel.plan)}</div>
-   <div class="detail"><strong>Status:</strong> ${safe(hotel.status)}</div>
-  `;
-
- } catch(error) {
-  console.error("Owner dashboard error:",error);
-  details.textContent = error.message ||
-   "Unable to load hotel details.";
- }
 });
 
-function safe(value){
- return String(value || "").replace(/[&<>"']/g,m=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[m]));
+function safe(value) {
+  return String(value || "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[m]));
 }
 </script>
-
 </body>
 </html>
