@@ -82,6 +82,7 @@ button{
  <div id="message"></div>
 </div>
  
+
 <script type="module">
 import { auth, db } from "./firebase-config.js";
 
@@ -98,36 +99,59 @@ import {
 document.getElementById("ownerLoginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  const email = document.getElementById("email").value.trim();
+  const button = e.currentTarget.querySelector('button[type="submit"]');
+  const email = document.getElementById("email").value.trim().toLowerCase();
   const password = document.getElementById("password").value;
   const message = document.getElementById("message");
 
+  button.disabled = true;
   message.textContent = "Please wait...";
+
+  let signedInUser = null;
 
   try {
     const result = await signInWithEmailAndPassword(auth, email, password);
+    signedInUser = result.user;
 
-    const ownerRef = doc(db, "hotelOwners", result.user.uid);
+    const ownerRef = doc(db, "hotelOwners", signedInUser.uid);
     const ownerSnap = await getDoc(ownerRef);
 
-    if (!ownerSnap.exists() || ownerSnap.data().active !== true) {
-      await signOut(auth);
+    if (!ownerSnap.exists()) {
       throw new Error("Owner account is not approved yet.");
     }
 
-    const hotelRef = doc(db, "hotels", ownerSnap.data().hotelId);
-    const hotelSnap = await getDoc(hotelRef);
+    const owner = ownerSnap.data();
 
-    if (!hotelSnap.exists() || hotelSnap.data().status !== "Active") {
-      await signOut(auth);
-      throw new Error("Hotel is not active.");
+    if (owner.active !== true || owner.email !== email) {
+      throw new Error("Owner account is not approved.");
     }
 
-    window.location.href = "./owner-dashboard.html";
+    if (!owner.hotelId) {
+      throw new Error("Hotel account is not linked.");
+    }
+
+    const hotelRef = doc(db, "hotels", owner.hotelId);
+    const hotelSnap = await getDoc(hotelRef);
+
+    if (!hotelSnap.exists() ||
+        hotelSnap.data().status !== "Active" ||
+        hotelSnap.data().ownerUid !== signedInUser.uid) {
+      throw new Error("Hotel is not active or not linked to this Owner.");
+    }
+
+    window.location.replace("./owner-dashboard.html");
 
   } catch (error) {
-    console.error(error);
+    console.error("Owner login error:", error);
+
+    if (signedInUser) {
+      await signOut(auth);
+    }
+
     message.textContent = error.message || "Login failed.";
+
+  } finally {
+    button.disabled = false;
   }
 });
 </script>
