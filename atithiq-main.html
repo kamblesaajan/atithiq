@@ -317,6 +317,132 @@ function renderApplications(){
   });
 }
  
+window.approveApplication = async function(id) {
+  if (!confirm("हा Hotel Owner अर्ज मंजूर करायचा आहे का?")) return;
+
+  try {
+    const app = applications.find(item => item.id === id);
+
+    if (!app || app.status !== "Pending Approval") {
+      alert("हा अर्ज उपलब्ध नाही किंवा आधीच तपासला आहे.");
+      return;
+    }
+
+    if (!app.ownerUid || !app.hotelName) {
+      alert("अर्जातील आवश्यक माहिती उपलब्ध नाही.");
+      return;
+    }
+
+    // याच नावाचे हॉटेल आधीपासून आहे का ते तपासा
+    const hotelQuery = query(
+      collection(db, "hotels"),
+      where("name", "==", app.hotelName)
+    );
+
+    const hotelSnapshot = await getDocs(hotelQuery);
+
+    if (hotelSnapshot.size > 1) {
+      alert("या नावाची एकापेक्षा जास्त हॉटेल नोंदी आहेत. आधी तपासणी आवश्यक आहे.");
+      return;
+    }
+
+    let hotelRef;
+
+    if (hotelSnapshot.size === 1) {
+      const existingHotel = hotelSnapshot.docs[0];
+      const hotelData = existingHotel.data();
+
+      if (hotelData.ownerUid && hotelData.ownerUid !== app.ownerUid) {
+        alert("या हॉटेलला आधीच दुसरा Owner जोडलेला आहे.");
+        return;
+      }
+
+      if (hotelData.status === "Active") {
+        alert("हे हॉटेल आधीच Active आहे. कृपया तपासणी करा.");
+        return;
+      }
+
+      hotelRef = doc(db, "hotels", existingHotel.id);
+    } else {
+      hotelRef = doc(collection(db, "hotels"));
+    }
+
+    const batch = writeBatch(db);
+
+    const hotelData = {
+      ownerUid: app.ownerUid,
+      owner: app.ownerName,
+      email: app.email,
+      mobile: app.mobile,
+      name: app.hotelName,
+      city: app.city,
+      address: app.address,
+      status: "Active",
+      approved: true,
+      approvedAt: serverTimestamp()
+    };
+
+    if (hotelSnapshot.size === 1) {
+      batch.update(hotelRef, hotelData);
+    } else {
+      batch.set(hotelRef, {
+        ...hotelData,
+        plan: "Free Trial",
+        createdAt: serverTimestamp()
+      });
+    }
+
+    batch.set(doc(db, "hotelOwners", app.ownerUid), {
+      hotelId: hotelRef.id,
+      active: true,
+      email: app.email,
+      updatedAt: serverTimestamp()
+    });
+
+    batch.update(doc(db, "hotelApplications", id), {
+      status: "Approved",
+      hotelId: hotelRef.id,
+      reviewedAt: serverTimestamp()
+    });
+
+    await batch.commit();
+
+    alert("Owner Application मंजूर झाला!");
+    await loadApplications();
+    await loadHotels();
+
+  } catch (error) {
+    console.error("Approval error:", error);
+    alert("Approval करताना त्रुटी आली: " + error.message);
+  }
+};
+
+
+window.rejectApplication = async function(id) {
+  if (!confirm("हा Owner Application Reject करायचा आहे का?")) return;
+
+  try {
+    const app = applications.find(item => item.id === id);
+
+    if (!app || app.status !== "Pending Approval") {
+      alert("हा अर्ज उपलब्ध नाही किंवा आधीच तपासला आहे.");
+      return;
+    }
+
+    await updateDoc(doc(db, "hotelApplications", id), {
+      status: "Rejected",
+      reviewedAt: serverTimestamp()
+    });
+
+    alert("Application Reject झाला.");
+    await loadApplications();
+
+  } catch (error) {
+    console.error("Rejection error:", error);
+    alert("Reject करताना त्रुटी आली: " + error.message);
+  }
+};
+ 
 let hotels=[];
 async function loadHotels(){
   try {
