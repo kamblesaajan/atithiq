@@ -189,7 +189,7 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
       createdAt: serverTimestamp()
     });
 
-    e.currentTarget.reset();
+    document.getElementById("registerForm").reset();
 
     message.style.color = "green";
     message.textContent =
