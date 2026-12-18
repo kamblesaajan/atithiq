@@ -267,10 +267,12 @@ async function loadApplications(){
   try {
     const snapshot = await getDocs(collection(db, "hotelApplications"));
 
-    applications = snapshot.docs.map(item => ({
-      id: item.id,
-      ...item.data()
-    }));
+    applications = snapshot.docs
+  .map(item => ({
+    id: item.id,
+    ...item.data()
+  }))
+  .filter(app => app.status === "Pending Approval");
 
     renderApplications();
 
