@@ -195,28 +195,16 @@ document.getElementById("registerForm").addEventListener("submit", async (e) => 
     message.textContent =
       "Registration submitted successfully. Please wait for Super Admin approval.";
 
-  } catch (error) {
-    console.error("Registration error:", error);
+} catch (error) {
+  console.error("Registration error:", error);
 
-    if (createdUser) {
-      try {
-        await deleteUser(createdUser);
-        message.textContent =
-          "Registration failed. The incomplete account was removed. Please try again.";
-      } catch (deleteError) {
-        console.error("Account cleanup error:", deleteError);
-        message.textContent =
-          "Registration failed. Account cleanup also failed. Please contact Super Admin before trying again.";
-      }
-    } else {
-      message.textContent = error.message || "Registration failed.";
-    }
+  message.style.color = "#b42318";
+  message.textContent =
+    "Firebase Error: " + error.code + " - " + error.message;
 
-    message.style.color = "#b42318";
-
-  } finally {
-    button.disabled = false;
-  }
+} finally {
+  button.disabled = false;
+}
 });
 </script>
 
