@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,97 +7,270 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATITHIQ | Owner Dashboard</title>
 
-
-<style>    
-
+<style>
 :root {
-  --bg: #f4f6fa;
-  --panel: #ffffff;
-  --navy: #142338;
-  --navy2: #203650;
-  --gold: #c7a46b;
-  --text: #263449;
-  --muted: #78869a;
-  --border: #e4e9f0;
+  --bg:#f4f6fa;
+  --panel:#ffffff;
+  --navy:#142338;
+  --navy2:#203650;
+  --gold:#c7a46b;
+  --text:#263449;
+  --muted:#78869a;
+  --border:#e4e9f0;
 }
-* { box-sizing: border-box; }
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, sans-serif;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
 }
 header {
-  background: var(--navy);
-  color: white;
-  padding: 18px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
+  background:var(--navy);
+  color:white;
+  padding:16px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
 }
 .brand {
-  color: var(--gold);
-  font-size: 25px;
-  font-weight: bold;
+  color:var(--gold);
+  font-size:25px;
+  font-weight:bold;
+}
+.header-right {
+  display:flex;
+  align-items:center;
+  gap:12px;
 }
 button {
-  background: var(--gold);
-  color: var(--navy);
-  border: 0;
-  border-radius: 8px;
-  padding: 11px 18px;
-  font-weight: bold;
-  cursor: pointer;
+  cursor:pointer;
+  border:0;
+  border-radius:8px;
+  padding:11px 16px;
+  font-weight:bold;
 }
-main {
-  max-width: 1200px;
-  margin: 25px auto;
-  padding: 16px;
+.logout {
+  background:var(--gold);
+  color:var(--navy);
+}
+.menu-toggle {
+  display:none;
+  background:var(--navy2);
+  color:white;
+  font-size:20px;
+}
+.layout {
+  display:flex;
+  min-height:calc(100vh - 65px);
+}
+.sidebar {
+  width:245px;
+  flex-shrink:0;
+  background:var(--navy);
+  padding:20px 12px;
+}
+.sidebar-title {
+  color:var(--gold);
+  padding:8px 12px 16px;
+  font-size:12px;
+  letter-spacing:1px;
+}
+.nav-btn {
+  width:100%;
+  display:block;
+  text-align:left;
+  background:transparent;
+  color:#dce4ef;
+  margin-bottom:6px;
+  padding:13px;
+  font-size:14px;
+}
+.nav-btn:hover,
+.nav-btn.active {
+  background:var(--navy2);
+  color:var(--gold);
+}
+.content {
+  flex:1;
+  min-width:0;
+  padding:25px;
 }
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 22px;
-  margin-bottom: 20px;
-  box-shadow: 0 3px 14px rgba(20,35,56,.04);
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:20px;
+  box-shadow:0 3px 14px rgba(20,35,56,.04);
 }
-h1 { font-size: 27px; color: var(--navy); }
-h2 { color: var(--navy); }
-.muted { color: var(--muted); }
+h1 {font-size:27px;color:var(--navy);}
+h2 {color:var(--navy);}
+.muted {color:var(--muted);}
 .detail {
-  padding: 13px 0;
-  border-bottom: 1px solid var(--border);
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
 }
-.detail strong { color: var(--navy); }
-#message { color: var(--muted); }
-</style>}
-
+.detail strong {color:var(--navy);}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:15px;
+  margin-bottom:20px;
+}
+.stat {
+  background:white;
+  border:1px solid var(--border);
+  padding:20px;
+  border-radius:12px;
+}
+.stat h3 {
+  color:var(--muted);
+  font-size:14px;
+}
+.stat p {
+  font-size:23px;
+  font-weight:bold;
+  color:var(--navy);
+}
+.page {display:none;}
+.page.active {display:block;}
+.status {
+  color:#18794e;
+  font-weight:bold;
+}
+@media(max-width:700px) {
+  .menu-toggle {display:block;}
+  .layout {display:block;}
+  .sidebar {
+    display:none;
+    width:100%;
+    padding:12px;
+  }
+  .sidebar.open {display:block;}
+  .content {padding:15px;}
+  header {padding:14px;}
+  .brand {font-size:22px;}
+  h1 {font-size:23px;}
+  .panel {padding:17px;}
+}
+</style>
 </head>
 
 <body>
 
 <header>
- <div class="brand">ATITHIQ</div>
- <button id="logoutBtn">Logout</button>
+  <div class="brand">ATITHIQ</div>
+  <div class="header-right">
+    <button class="menu-toggle" id="menuToggle">☰</button>
+    <button class="logout" id="logoutBtn">Logout</button>
+  </div>
 </header>
 
-<main>
- <div class="panel">
-  <h1>Welcome to ATITHIQ</h1>
-  <p class="muted">Hotel Owner Dashboard</p>
- </div>
+<div class="layout">
 
- <div class="panel">
-  <h2>My Hotel</h2>
-  <div id="hotelDetails">
-   <p id="message">Loading hotel details...</p>
-  </div>
- </div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-title">HOTEL OWNER PANEL</div>
+
+  <button class="nav-btn active" data-page="dashboard">▦ Dashboard Overview</button>
+  <button class="nav-btn" data-page="rooms">▣ Room Management</button>
+  <button class="nav-btn" data-page="reservations">▤ Reservations</button>
+  <button class="nav-btn" data-page="frontoffice">♙ Front Office</button>
+  <button class="nav-btn" data-page="restaurant">♨ Restaurant & Orders</button>
+  <button class="nav-btn" data-page="staff">♧ Staff Management</button>
+  <button class="nav-btn" data-page="reports">▥ Reports</button>
+  <button class="nav-btn" data-page="settings">⚙ Hotel Settings</button>
+</aside>
+
+<main class="content">
+
+  <section class="page active" id="dashboard">
+    <div class="panel">
+      <h1>Welcome to ATITHIQ</h1>
+      <p class="muted">Hotel Owner Dashboard</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <h3>My Hotel</h3>
+        <p id="hotelName">Loading...</p>
+      </div>
+      <div class="stat">
+        <h3>Plan</h3>
+        <p id="hotelPlan">Loading...</p>
+      </div>
+      <div class="stat">
+        <h3>Status</h3>
+        <p class="status" id="hotelStatus">Loading...</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>My Hotel</h2>
+      <div id="hotelDetails">
+        <p id="message" class="muted">Loading hotel details...</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="rooms">
+    <div class="panel">
+      <h1>Room Management</h1>
+      <p class="muted">Manage hotel rooms, room types and room availability.</p>
+      <p>Room Management module is coming soon.</p>
+    </div>
+  </section>
+
+  <section class="page" id="reservations">
+    <div class="panel">
+      <h1>Reservations</h1>
+      <p class="muted">Manage advance bookings and guest reservations.</p>
+      <p>Reservations module is coming soon.</p>
+    </div>
+  </section>
+
+  <section class="page" id="frontoffice">
+    <div class="panel">
+      <h1>Front Office</h1>
+      <p class="muted">Manage guest check-in, check-out and stays.</p>
+      <p>Front Office module is coming soon.</p>
+    </div>
+  </section>
+
+  <section class="page" id="restaurant">
+    <div class="panel">
+      <h1>Restaurant & Orders</h1>
+      <p class="muted">Manage restaurant orders, kitchen and billing.</p>
+      <p>Restaurant module is coming soon.</p>
+    </div>
+  </section>
+
+  <section class="page" id="staff">
+    <div class="panel">
+      <h1>Staff Management</h1>
+      <p class="muted">Manage hotel employees and staff permissions.</p>
+      <p>Staff Management module is coming soon.</p>
+    </div>
+  </section>
+
+  <section class="page" id="reports">
+    <div class="panel">
+      <h1>Reports</h1>
+      <p class="muted">View hotel business reports and performance.</p>
+      <p>Reports module is coming soon.</p>
+    </div>
+  </section>
+
+  <section class="page" id="settings">
+    <div class="panel">
+      <h1>Hotel Settings</h1>
+      <p class="muted">Manage hotel information and preferences.</p>
+      <p>Hotel Settings module is coming soon.</p>
+    </div>
+  </section>
+
 </main>
-
+</div>
 
 <script type="module">
 import { auth, db } from "./firebase-config.js";
@@ -111,7 +285,6 @@ import {
   getDoc
 } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
 
-const message = document.getElementById("message");
 const details = document.getElementById("hotelDetails");
 
 document.getElementById("logoutBtn").onclick = async () => {
@@ -119,6 +292,32 @@ document.getElementById("logoutBtn").onclick = async () => {
   window.location.replace("./owner-login.html");
 };
 
+// Mobile menu
+document.getElementById("menuToggle").onclick = () => {
+  document.getElementById("sidebar").classList.toggle("open");
+};
+
+// Page navigation
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.onclick = () => {
+    const page = button.dataset.page;
+
+    document.querySelectorAll(".page").forEach(section => {
+      section.classList.remove("active");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.classList.remove("active");
+    });
+
+    document.getElementById(page).classList.add("active");
+    button.classList.add("active");
+
+    document.getElementById("sidebar").classList.remove("open");
+  };
+});
+
+// Owner authentication and hotel verification
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
     window.location.replace("./owner-login.html");
@@ -135,9 +334,11 @@ onAuthStateChanged(auth, async (user) => {
 
     const owner = ownerSnap.data();
 
-    if (owner.active !== true ||
-        owner.email !== user.email ||
-        !owner.hotelId) {
+    if (
+      owner.active !== true ||
+      owner.email !== user.email ||
+      !owner.hotelId
+    ) {
       throw new Error("Owner account verification failed.");
     }
 
@@ -150,10 +351,21 @@ onAuthStateChanged(auth, async (user) => {
 
     const hotel = hotelSnap.data();
 
-    if (hotel.status !== "Active" ||
-        hotel.ownerUid !== user.uid) {
+    if (
+      hotel.status !== "Active" ||
+      hotel.ownerUid !== user.uid
+    ) {
       throw new Error("Hotel is not active or not linked to this Owner.");
     }
+
+    document.getElementById("hotelName").textContent =
+      hotel.name || "-";
+
+    document.getElementById("hotelPlan").textContent =
+      hotel.plan || "-";
+
+    document.getElementById("hotelStatus").textContent =
+      hotel.status || "-";
 
     details.innerHTML = `
       <div class="detail"><strong>Hotel:</strong> ${safe(hotel.name)}</div>
@@ -164,7 +376,8 @@ onAuthStateChanged(auth, async (user) => {
 
   } catch (error) {
     console.error("Owner dashboard error:", error);
-    details.textContent = error.message || "Unable to load hotel details.";
+    details.textContent =
+      error.message || "Unable to load hotel details.";
 
     await signOut(auth);
     window.location.replace("./owner-login.html");
@@ -181,5 +394,6 @@ function safe(value) {
   }[m]));
 }
 </script>
+
 </body>
 </html>
