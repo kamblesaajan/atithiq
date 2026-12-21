@@ -403,6 +403,63 @@ h2 {color:var(--navy);}
   </div>
 
 </section>
+  <section class="page" id="rooms">
+  <div class="panel">
+    <h1>Room Management</h1>
+    <p>Manage your hotel rooms.</p>
+    <button type="button" id="addRoomBtn">+ Add New Room</button>
+  </div>
+
+  <div class="panel">
+    <h2>Room Overview</h2>
+    <p>Total Rooms: <strong id="totalRooms">0</strong></p>
+    <p>Available: <strong id="availableRooms">0</strong></p>
+    <p>Occupied: <strong id="occupiedRooms">0</strong></p>
+    <p>Maintenance: <strong id="maintenanceRooms">0</strong></p>
+  </div>
+
+  <div class="panel">
+    <h2>All Rooms</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Room No.</th>
+          <th>Room Type</th>
+          <th>Price</th>
+          <th>Capacity</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="roomRows">
+        <tr><td colspan="6">No rooms added yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel" id="roomFormPanel" hidden>
+    <h2>Add New Room</h2>
+    <form id="roomForm">
+      <label>Room Number</label>
+      <input id="roomNumber" required>
+      <label>Room Type</label>
+      <input id="roomType" required>
+      <label>Price per Night (₹)</label>
+      <input id="roomPrice" type="number" min="0" required>
+      <label>Guest Capacity</label>
+      <input id="roomCapacity" type="number" min="1" required>
+      <label>Room Status</label>
+      <select id="roomStatus">
+        <option>Available</option>
+        <option>Occupied</option>
+        <option>Maintenance</option>
+      </select>
+      <button type="submit">Save Room</button>
+      <button type="button" id="cancelRoomBtn">Cancel</button>
+      <p id="roomMessage"></p>
+    </form>
+  </div>
+  </section>
 </main>
 </div>
 
