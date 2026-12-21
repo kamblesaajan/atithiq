@@ -314,21 +314,83 @@ h2 {color:var(--navy);}
     </div>
   </section>
 
-  <section class="page" id="staff">
-    <div class="panel">
-      <h1>Staff Management</h1>
-      <p class="muted">Manage hotel employees and staff permissions.</p>
-      <p>Staff Management module is coming soon.</p>
-    </div>
-  </section>
+  
+<section class="page" id="staff">
 
-  <section class="page" id="reports">
-    <div class="panel">
-      <h1>Reports</h1>
-      <p class="muted">View hotel business reports and performance.</p>
-      <p>Reports module is coming soon.</p>
+  <div class="panel">
+    <h1>Staff Management</h1>
+    <p class="muted">Manage your hotel staff and their roles.</p>
+    <button type="button" id="addStaffBtn">
+      + Add New Staff
+    </button>
+  </div>
+
+  <div class="panel">
+    <h2>Staff Overview</h2>
+    <p>Total Staff: <strong id="totalStaff">0</strong></p>
+    <p>Active Staff: <strong id="activeStaff">0</strong></p>
+    <p>Inactive Staff: <strong id="inactiveStaff">0</strong></p>
+  </div>
+
+  <div class="panel">
+    <h2>All Staff Members</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="staffRows">
+          <tr>
+            <td colspan="5">No staff added yet.</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-  </section>
+  </div>
+
+  <div class="panel" id="staffFormPanel" hidden>
+    <h2>Add New Staff</h2>
+
+    <form id="staffForm">
+      <label>Staff Name</label>
+      <input id="staffName" required>
+
+      <label>Email Address</label>
+      <input id="staffEmail" type="email" required>
+
+      <label>Mobile Number</label>
+      <input id="staffMobile" type="tel" required>
+
+      <label>Staff Role</label>
+      <select id="staffRole" required>
+        <option value="">Select Role</option>
+        <option value="Receptionist">Receptionist</option>
+        <option value="Housekeeping">Housekeeping</option>
+        <option value="Restaurant Staff">Restaurant Staff</option>
+        <option value="Manager">Manager</option>
+        <option value="Accountant">Accountant</option>
+        <option value="Kitchen Staff">Kitchen Staff</option>
+      </select>
+
+      <label>Temporary Password</label>
+      <input id="staffPassword" type="password"
+        minlength="8" required>
+
+      <button type="submit">Create Staff</button>
+      <button type="button" id="cancelStaffBtn">Cancel</button>
+
+      <p id="staffMessage"></p>
+    </form>
+  </div>
+
+</section>
+
 
   <section class="page" id="settings">
     <div class="panel">
