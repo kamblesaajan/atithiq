@@ -553,6 +553,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
 
 const details = document.getElementById("hotelDetails");
+  // Separate Firebase Authentication for Staff
+const staffApp = initializeApp(firebaseConfig, "staffAuthApp");
+const staffAuth = getAuth(staffApp);
 let currentHotelId = null;
 let roomsUnsubscribe = null;
 
