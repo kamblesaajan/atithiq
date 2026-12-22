@@ -589,7 +589,22 @@ document.querySelectorAll(".nav-btn").forEach(button => {
     document.getElementById("sidebar").classList.remove("open");
   };
 });
+// Staff Form Controls
+const staffForm = document.getElementById("staffForm");
+const staffFormPanel = document.getElementById("staffFormPanel");
+const staffMessage = document.getElementById("staffMessage");
 
+document.getElementById("addStaffBtn").onclick = () => {
+  staffForm.reset();
+  staffMessage.textContent = "";
+  staffFormPanel.hidden = false;
+};
+
+document.getElementById("cancelStaffBtn").onclick = () => {
+  staffForm.reset();
+  staffFormPanel.hidden = true;
+  staffMessage.textContent = "";
+};
 // Room form controls
 const roomForm = document.getElementById("roomForm");
 const roomFormPanel = document.getElementById("roomFormPanel");
