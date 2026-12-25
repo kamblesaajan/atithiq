@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATITHIQ | Staff Login</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:linear-gradient(135deg,#101b35,#243b62);
+  font-family:Arial,sans-serif;
+}
+.login-box{
+  width:100%;
+  max-width:420px;
+  background:white;
+  padding:32px;
+  border-radius:16px;
+  box-shadow:0 10px 35px #0003;
+}
+.brand{
+  color:#c7a46b;
+  font-size:30px;
+  font-weight:bold;
+  text-align:center;
+}
+.subtitle{
+  text-align:center;
+  color:#78869a;
+  margin-bottom:28px;
+}
+h2{
+  color:#142338;
+  text-align:center;
+}
+label{
+  display:block;
+  margin-top:18px;
+  color:#263449;
+  font-weight:bold;
+}
+input{
+  width:100%;
+  padding:13px;
+  margin-top:7px;
+  border:1px solid #dce2eb;
+  border-radius:8px;
+  font-size:16px;
+}
+button{
+  width:100%;
+  margin-top:24px;
+  padding:14px;
+  background:#c7a46b;
+  color:#142338;
+  border:0;
+  border-radius:8px;
+  font-weight:bold;
+  font-size:16px;
+}
+#message{
+  text-align:center;
+  color:#b42318;
+  margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+<div class="login-box">
+
+  <div class="brand">ATITHIQ</div>
+  <div class="subtitle">HOSPITALITY CLOUD</div>
+
+  <h2>Staff Login</h2>
+
+  <form id="staffLoginForm">
+
+    <label>Email Address</label>
+    <input id="email" type="email" required>
+
+    <label>Password</label>
+    <input id="password" type="password" required>
+
+    <button type="submit" id="loginBtn">Login</button>
+
+    <p id="message"></p>
+
+  </form>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+
+import {
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.2.0/firebase-auth.js";
+
+import {
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
+
+const form = document.getElementById("staffLoginForm");
+const message = document.getElementById("message");
+const loginBtn = document.getElementById("loginBtn");
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
+
+  loginBtn.disabled = true;
+  message.textContent = "Verifying account...";
+
+  try {
+    const credential = await signInWithEmailAndPassword(
+      auth, email, password
+    );
+
+    const user = credential.user;
+
+    const staffRef = doc(db, "staffMembers", user.uid);
+    const staffSnap = await getDoc(staffRef);
+
+    if (!staffSnap.exists()) {
+      throw new Error("Staff account not found.");
+    }
+
+    const staff = staffSnap.data();
+
+    if (
+      staff.active !== true ||
+      staff.email !== user.email ||
+      !staff.hotelId ||
+      !staff.role
+    ) {
+      throw new Error("Staff account is inactive or invalid.");
+    }
+
+    const hotelRef = doc(db, "hotels", staff.hotelId);
+    const hotelSnap = await getDoc(hotelRef);
+
+    if (!hotelSnap.exists() || hotelSnap.data().status !== "Active") {
+      throw new Error("Hotel is not active.");
+    }
+
+    window.location.replace("./staff-dashboard.html");
+
+  } catch (error) {
+    console.error("Staff login error:", error);
+
+    try {
+      await signOut(auth);
+    } catch (signOutError) {
+      console.error(signOutError);
+    }
+
+    message.textContent =
+      error.code === "auth/invalid-credential"
+        ? "Incorrect email or password."
+        : error.message || "Login failed.";
+  } finally {
+    loginBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
