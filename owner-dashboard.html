@@ -740,7 +740,59 @@ roomForm.onsubmit = async (event) => {
       "Unable to save room: " + error.message;
   }
 };
+// Load Staff Members
+let staffUnsubscribe = null;
 
+function loadStaff(hotelId) {
+  if (staffUnsubscribe) staffUnsubscribe();
+
+  const staffRef = collection(db, "staffMembers");
+  const staffQuery = query(
+    staffRef,
+    where("hotelId", "==", hotelId)
+  );
+
+  staffUnsubscribe = onSnapshot(
+    staffQuery,
+    (snapshot) => {
+      const staff = snapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
+      }));
+
+      document.getElementById("totalStaff").textContent = staff.length;
+
+      document.getElementById("activeStaff").textContent =
+        staff.filter(s => s.active === true).length;
+
+      document.getElementById("inactiveStaff").textContent =
+        staff.filter(s => s.active !== true).length;
+
+      const rows = document.getElementById("staffRows");
+
+      if (staff.length === 0) {
+        rows.innerHTML =
+          '<tr><td colspan="5">No staff added yet.</td></tr>';
+        return;
+      }
+
+      rows.innerHTML = staff.map(s => `
+        <tr>
+          <td>${safe(s.name)}</td>
+          <td>${safe(s.email)}</td>
+          <td>${safe(s.role)}</td>
+          <td>${s.active ? "Active" : "Inactive"}</td>
+          <td>${s.active ? "Enabled" : "Disabled"}</td>
+        </tr>
+      `).join("");
+    },
+    (error) => {
+      console.error("Load staff error:", error);
+      document.getElementById("staffRows").innerHTML =
+        '<tr><td colspan="5">Unable to load staff.</td></tr>';
+    }
+  );
+}
 // Load Rooms
 function loadRooms(hotelId) {
   if (roomsUnsubscribe) roomsUnsubscribe();
@@ -966,7 +1018,7 @@ onAuthStateChanged(auth, async (user) => {
     `;
 
     loadRooms(currentHotelId);
-
+    loadStaff(currentHotelId);
   } catch (error) {
     console.error("Owner dashboard error:", error);
     details.textContent =
