@@ -606,6 +606,64 @@ document.getElementById("cancelStaffBtn").onclick = () => {
   staffFormPanel.hidden = true;
   staffMessage.textContent = "";
 };
+ // Create Staff Account
+staffForm.onsubmit = async (event) => {
+  event.preventDefault();
+
+  if (!currentHotelId || !auth.currentUser) {
+    staffMessage.textContent = "Hotel verification pending.";
+    return;
+  }
+
+  const name = document.getElementById("staffName").value.trim();
+  const email = document.getElementById("staffEmail").value.trim().toLowerCase();
+  const mobile = document.getElementById("staffMobile").value.trim();
+  const role = document.getElementById("staffRole").value;
+  const password = document.getElementById("staffPassword").value;
+
+  if (!name || !email || !mobile || !role || password.length < 8) {
+    staffMessage.textContent = "Please enter valid staff details.";
+    return;
+  }
+
+  try {
+    staffMessage.textContent = "Creating staff account...";
+
+    const credential = await createUserWithEmailAndPassword(
+      staffAuth,
+      email,
+      password
+    );
+
+    await setDoc(doc(db, "staffMembers", credential.user.uid), {
+      hotelId: currentHotelId,
+      name,
+      email,
+      mobile,
+      role,
+      active: true,
+      createdByUid: auth.currentUser.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+
+    await signOut(staffAuth);
+
+    staffForm.reset();
+    staffFormPanel.hidden = true;
+    staffMessage.textContent = "Staff account created successfully.";
+
+  } catch (error) {
+    console.error("Create staff error:", error);
+    staffMessage.textContent = "Unable to create staff: " + error.message;
+
+    try {
+      await signOut(staffAuth);
+    } catch (signOutError) {
+      console.error(signOutError);
+    }
+  }
+}; 
 // Room form controls
 const roomForm = document.getElementById("roomForm");
 const roomFormPanel = document.getElementById("roomFormPanel");
