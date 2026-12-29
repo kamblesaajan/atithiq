@@ -143,14 +143,14 @@ h1,h2{color:var(--navy)}
     </section>
 
     <section class="page" id="work">
-      <div class="panel">
-        <h1 id="workTitle">Work Area</h1>
-        <p id="workDescription" class="muted"></p>
-        <p>या विभागाची प्रत्यक्ष कामे पुढील टप्प्यात जोडली जातील.</p>
-      </div>
-    </section>
-
-  </main>
+  <div class="panel">
+    <h1 id="workTitle">Work Area</h1>
+    <p id="workDescription" class="muted"></p>
+    <p id="message"></p>
+    <div id="roomStatusArea"></div>
+  </div>
+</section>
+</main>
 </div>
 
 <script type="module">
@@ -163,7 +163,11 @@ import {
 
 import {
   doc,
-  getDoc
+  getDoc,
+  collection,
+  getDocs,
+  updateDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.2.0/firebase-firestore.js";
 
 const roleTasks = {
@@ -199,6 +203,11 @@ const roleTasks = {
   }
 };
 
+let currentStaff = null;
+
+const message = document.getElementById("message");
+const roomArea = document.getElementById("roomStatusArea");
+
 document.getElementById("logoutBtn").onclick = async () => {
   await signOut(auth);
   window.location.replace("./staff-login.html");
@@ -217,6 +226,117 @@ document.querySelectorAll(".nav-btn").forEach(button => {
     button.classList.add("active");
   };
 });
+
+async function loadRooms() {
+  message.textContent = "Loading rooms...";
+  roomArea.innerHTML = "";
+
+  try {
+    const roomsRef = collection(
+      db,
+      "hotels",
+      currentStaff.hotelId,
+      "rooms"
+    );
+
+    const snapshot = await getDocs(roomsRef);
+
+    if (snapshot.empty) {
+      message.textContent = "No rooms found.";
+      return;
+    }
+
+    message.textContent = "";
+
+    const table = document.createElement("table");
+    table.style.width = "100%";
+    table.style.borderCollapse = "collapse";
+
+    const heading = document.createElement("tr");
+
+    ["Room Number", "Room Type", "Current Status", "Update Status"]
+      .forEach(label => {
+        const th = document.createElement("th");
+        th.textContent = label;
+        th.style.padding = "10px";
+        th.style.borderBottom = "1px solid #ddd";
+        heading.appendChild(th);
+      });
+
+    table.appendChild(heading);
+
+    snapshot.forEach(roomDoc => {
+      const room = roomDoc.data();
+      const tr = document.createElement("tr");
+
+      function addCell(value) {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "10px";
+        td.style.borderBottom = "1px solid #ddd";
+        tr.appendChild(td);
+        return td;
+      }
+
+      addCell(room.roomNumber || "-");
+      addCell(room.roomType || "-");
+      addCell(room.status || "-");
+
+      const actionCell = addCell("");
+
+      const select = document.createElement("select");
+
+      ["Available", "Occupied", "Maintenance"].forEach(status => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = status;
+        select.appendChild(option);
+      });
+
+      select.value = room.status || "Available";
+
+      select.onchange = async () => {
+        const newStatus = select.value;
+        select.disabled = true;
+
+        try {
+          await updateDoc(
+            doc(
+              db,
+              "hotels",
+              currentStaff.hotelId,
+              "rooms",
+              roomDoc.id
+            ),
+            {
+              status: newStatus,
+              updatedAt: serverTimestamp()
+            }
+          );
+
+          message.textContent =
+            "Room " + (room.roomNumber || "") + " status updated.";
+
+          await loadRooms();
+
+        } catch (error) {
+          console.error("Room status update error:", error);
+          message.textContent = "Update failed: " + error.message;
+          select.disabled = false;
+        }
+      };
+
+      actionCell.appendChild(select);
+      table.appendChild(tr);
+    });
+
+    roomArea.appendChild(table);
+
+  } catch (error) {
+    console.error("Room loading error:", error);
+    message.textContent = "Unable to load rooms: " + error.message;
+  }
+}
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
@@ -243,6 +363,8 @@ onAuthStateChanged(auth, async (user) => {
       throw new Error("Staff account is inactive or invalid.");
     }
 
+    currentStaff = staff;
+
     document.getElementById("staffName").textContent = staff.name || "-";
     document.getElementById("staffRole").textContent = staff.role;
     document.getElementById("hotelId").textContent = staff.hotelId;
@@ -259,7 +381,8 @@ onAuthStateChanged(auth, async (user) => {
       const button = document.createElement("button");
       button.className = "nav-btn";
       button.textContent = item;
-      button.onclick = () => {
+
+      button.onclick = async () => {
         document.querySelectorAll(".page").forEach(page =>
           page.classList.remove("active")
         );
@@ -273,19 +396,32 @@ onAuthStateChanged(auth, async (user) => {
         document.getElementById("workTitle").textContent = item;
         document.getElementById("workDescription").textContent =
           task.description;
+
+        roomArea.innerHTML = "";
+        message.textContent = "";
+
+        if (
+          staff.role === "Housekeeping" &&
+          item === "Room Status"
+        ) {
+          await loadRooms();
+        } else {
+          message.textContent =
+            "This feature will be added in the next development stage.";
+        }
       };
+
       menu.appendChild(button);
     });
 
   } catch (error) {
     console.error("Staff dashboard error:", error);
-    document.getElementById("message").textContent = error.message;
+    message.textContent = error.message;
 
     await signOut(auth);
     window.location.replace("./staff-login.html");
   }
 });
 </script>
-
 </body>
 </html>
